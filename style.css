@@ -1,0 +1,318 @@
+/* ==========================================
+   THEME FANTASY MODERN & RESET CONFIGURATION
+   ========================================== */
+:root {
+    --primary-glow: #00f2fe;
+    --mana-blue: #4facfe;
+    --hp-green: #2ecc71;
+    --danger-red: #e74c3c;
+    --gold-accent: #f1c40f;
+    --dark-void: #0b111e;
+    --glass-bg: rgba(20, 30, 55, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.12);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+body {
+    background-color: var(--dark-void);
+    background: radial-gradient(circle at 50% 50%, #16223f 0%, #080c16 100%);
+    color: #f0f4f8;
+    min-height: 100vh;
+    overflow-y: auto; /* FIX: Izinkan scroll vertikal jika layar sempit */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 0;
+}
+
+.hidden { display: none !important; }
+
+/* ANIMASI BACKGROUND PARTIKEL */
+.particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+.particle {
+    position: absolute;
+    background: rgba(79, 172, 254, 0.3);
+    border-radius: 50%;
+    animation: floatUp infinite linear;
+}
+@keyframes floatUp {
+    0% { transform: translateY(105vh) scale(0.5); opacity: 0; }
+    50% { opacity: 0.8; }
+    100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+}
+
+/* GLASSMORPHISM DESIGN CORE UI */
+.glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.6);
+}
+
+.scene-container {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh; /* FIX: Jangan gunakan height statis agar tidak memotong isi bawah */
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+}
+
+/* MAIN MENU INTERFACE */
+.menu-card {
+    width: 100%;
+    padding: 40px 24px;
+    text-align: center;
+    border: 2px solid rgba(241, 196, 15, 0.2);
+}
+.menu-wizard {
+    font-size: 5.5rem;
+    margin-bottom: 10px;
+    animation: floatingHero 3.5s ease-in-out infinite;
+}
+.game-title {
+    font-size: 2.8rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    line-height: 1.1;
+    color: #fff;
+    text-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+}
+.game-title .subtitle {
+    color: var(--gold-accent);
+    font-size: 1.8rem;
+    text-shadow: 0 0 10px rgba(241, 196, 15, 0.4);
+}
+.game-desc {
+    font-size: 0.95rem;
+    color: #a0aec0;
+    margin: 25px 0;
+    line-height: 1.6;
+}
+
+/* GAMEPLAY LAYOUT & HUD TOP SYSTEM */
+#game-arena {
+    justify-content: flex-start;
+}
+.game-layout {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hud-top {
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 14px;
+}
+.btn-back {
+    background: rgba(255, 255, 255, 0.1);
+    border: none; color: white;
+    font-size: 1.1rem; width: 38px; height: 38px;
+    border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+}
+.btn-back:hover { background: rgba(255,255,255,0.25); }
+
+.zone-badge { text-align: center; }
+#zone-name {
+    display: block; font-weight: 800; font-size: 1rem;
+    color: var(--primary-glow); letter-spacing: 1px; text-transform: uppercase;
+}
+#level-indicator { font-size: 0.75rem; color: #a0aec0; }
+
+.stats-group { display: flex; gap: 8px; }
+.hud-stat {
+    background: rgba(0,0,0,0.3);
+    padding: 5px 10px; border-radius: 8px;
+    font-weight: bold; font-size: 0.85rem;
+    display: flex; align-items: center; gap: 4px;
+}
+
+/* RPG BATTLEFIELD WORKSPACE */
+.battlefield-panel {
+    height: 160px; /* FIX: Beri tinggi konstan agar tidak menekan numpad di bawah */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    position: relative;
+    border-radius: 16px;
+    background: linear-gradient(to bottom, rgba(16, 28, 54, 0.4), rgba(6, 10, 18, 0.8));
+    transition: background-color 0.15s;
+}
+
+.bg-zone-forest { background: radial-gradient(circle, rgba(39, 174, 96, 0.2) 0%, rgba(11, 17, 30, 0.9) 100%) !important; }
+.bg-zone-cave { background: radial-gradient(circle, rgba(127, 140, 141, 0.25) 0%, rgba(11, 17, 30, 0.9) 100%) !important; }
+.bg-zone-ice { background: radial-gradient(circle, rgba(52, 152, 219, 0.3) 0%, rgba(11, 17, 30, 0.9) 100%) !important; }
+.bg-zone-castle { background: radial-gradient(circle, rgba(192, 57, 43, 0.35) 0%, rgba(11, 17, 30, 0.9) 100%) !important; }
+
+.combatant { display: flex; flex-direction: column; align-items: center; width: 40%; z-index: 2; }
+.sprite { font-size: 3.5rem; margin-bottom: 5px; transition: transform 0.2s, filter 0.2s; }
+.sprite.idles { animation: floatingHero 3s ease-in-out infinite; }
+.enemy-sprite.idles { animation: enemyIdle 2.5s ease-in-out infinite; }
+
+.vitals { width: 100%; }
+.name-tag { font-size: 0.75rem; color: #cbd5e0; margin-bottom: 3px; font-weight: bold; text-align: center; }
+.bar-container {
+    width: 100%; height: 8px; background: rgba(0,0,0,0.5);
+    border-radius: 4px; overflow: hidden; margin-bottom: 2px;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+.bar { height: 100%; transition: width 0.3s ease-out; }
+.hp-bar { background: linear-gradient(to right, #2ecc71, #27ae60); }
+.enemy-hp { background: linear-gradient(to right, #e74c3c, #c0392b); }
+.bar-text { font-size: 0.7rem; text-align: center; color: #a0aec0; font-weight: bold; }
+
+.combo-container {
+    position: absolute; left: 50%; top: 40%;
+    transform: translate(-50%, -50%) scale(0);
+    text-align: center; pointer-events: none;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 10;
+}
+.combo-container.active { transform: translate(-50%, -50%) scale(1); }
+.combo-num {
+    font-size: 2.2rem; font-weight: 900; font-style: italic;
+    color: var(--gold-accent); text-shadow: 0 0 10px rgba(241, 196, 15, 0.8);
+}
+.combo-lbl { font-size: 0.65rem; font-weight: bold; color: #fff; letter-spacing: 1px; }
+
+/* PUZZLE WORKSPACE PANEL & INPUT LOGIC */
+.puzzle-panel { padding: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 16px; }
+.timer-wrapper { width: 100%; height: 5px; background: rgba(0,0,0,0.4); border-radius: 3px; overflow: hidden; }
+.timer-fill {
+    width: 100%; height: 100%;
+    background: linear-gradient(to right, var(--primary-glow), var(--mana-blue));
+    box-shadow: 0 0 8px var(--primary-glow);
+}
+
+.puzzle-header { text-align: center; }
+.puzzle-type {
+    font-size: 0.7rem; font-weight: bold; color: var(--gold-accent);
+    background: rgba(241, 196, 15, 0.15); padding: 3px 8px;
+    border-radius: 20px; border: 1px solid rgba(241, 196, 15, 0.3);
+    letter-spacing: 1px;
+}
+.puzzle-question {
+    font-size: 1.7rem; color: #fff; font-weight: 800; margin-top: 5px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3); letter-spacing: 0.5px;
+}
+
+/* FORMATTING AREA INPUT KEYPAD & MCQ */
+.input-area {
+    min-height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+.mcq-layout { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; }
+.btn-choice {
+    background: rgba(255, 255, 255, 0.06); border: 1px solid var(--glass-border); color: #fff;
+    padding: 14px; border-radius: 12px; font-size: 1.1rem; font-weight: bold; transition: all 0.1s ease;
+    cursor: pointer;
+}
+.btn-choice:active { background: rgba(0, 242, 254, 0.25); border-color: var(--primary-glow); }
+
+.keypad-layout { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+.btn-key {
+    background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border);
+    color: #fff; padding: 12px 0; border-radius: 10px; font-size: 1.1rem; font-weight: bold;
+    cursor: pointer;
+}
+.btn-key:active { background: rgba(255,255,255,0.18); }
+
+/* CONTROLLER GRID BUTTONS SYSTEM */
+.control-grid { 
+    display: flex !important; 
+    gap: 10px !important; 
+    width: 100% !important; 
+    margin-top: 10px !important;
+}
+.btn { padding: 12px 20px; font-weight: bold; font-size: 1rem; border-radius: 12px; border: none; color: white; transition: all 0.1s; cursor: pointer; }
+.btn:active { transform: scale(0.95); }
+
+.btn-start { background: linear-gradient(to bottom, #f1c40f, #e67e22); border-bottom: 4px solid #d35400; font-size: 1.1rem; padding: 15px 35px; border-radius: 30px; }
+.btn-success { background: linear-gradient(to bottom, #2ecc71, #27ae60) !important; border-bottom: 4px solid #1e8449 !important; flex: 2 !important; }
+.btn-danger { background: linear-gradient(to bottom, #e74c3c, #c0392b) !important; border-bottom: 4px solid #922b21 !important; flex: 1 !important; }
+.btn-secondary { background: rgba(255, 255, 255, 0.08) !important; border: 1px solid var(--glass-border) !important; flex: 1 !important; font-size: 0.85rem !important; }
+
+/* ANIMASI EFFECT FEEL GRAPHICS */
+@keyframes floatingHero { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes enemyIdle { 0%, 100% { transform: translateY(0) scaleX(1); } 50% { transform: translateY(-4px) scaleX(1.03); } }
+.attack-hero { animation: attackRight 0.25s ease-in-out; }
+@keyframes attackRight { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(35px) scale(1.1); } }
+.attack-monster { animation: attackLeft 0.25s ease-in-out; }
+@keyframes attackLeft { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-35px) scale(1.1); } }
+.shake-effect { animation: screenShake 0.3s ease-in-out; }
+@keyframes screenShake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.flash-correct { background-color: rgba(46, 204, 113, 0.25) !important; border-color: var(--hp-green); }
+.flash-wrong { background-color: rgba(231, 76, 60, 0.25) !important; border-color: var(--danger-red); }
+
+.damage-floating-txt { position: absolute; font-weight: 900; font-style: italic; font-size: 1.8rem; pointer-events: none; z-index: 50; animation: floatDmg 0.7s ease-out forwards; }
+@keyframes floatDmg { 0% { opacity: 1; transform: translateY(0) scale(0.6); } 30% { transform: translateY(-25px) scale(1.2); } 100% { opacity: 0; transform: translateY(-55px) scale(0.9); } }
+
+/* OVERLAY MODAL MASK POPUP */
+.modal-mask { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 8, 15, 0.82); display: flex; justify-content: center; align-items: center; padding: 20px; z-index: 100; }
+.modal-box { width: 100%; max-width: 360px; padding: 30px 20px; text-align: center; border: 2px solid var(--glass-border); }
+.modal-icon { font-size: 3.5rem; margin-bottom: 12px; }
+.modal-title { font-size: 1.6rem; font-weight: bold; margin-bottom: 10px; }
+.modal-msg { font-size: 0.95rem; color: #cbd5e0; margin-bottom: 22px; line-height: 1.5; }
+
+/* RESPONSIVE LAYOUT SMARTPHONE */
+@media (max-height: 740px) {
+    .sprite { font-size: 2.8rem; }
+    .battlefield-panel { height: 140px; }
+    .game-title { font-size: 2.2rem; }
+    .input-area { min-height: 90px; }
+}
+
+/* =========================================================================
+   SETUP BACKGROUND JIKA GAMBAR BERADA DI DALAM FOLDER ASSETS
+   ========================================================================= */
+
+/* 1. Zona Hutan Kartun (Level 1 - 7) */
+.bg-zone-forest {
+    background-image: url('assets/hutan.jpeg'); 
+}
+
+/* 2. Zona Goa Misterius (Level 8 - 14) */
+.bg-zone-cave {
+    background-image: url('assets/goa.jpg'); 
+}
+
+/* 3. Zona Kerajaan Es (Level 15 - 22) */
+.bg-zone-ice {
+    background-image: url('assets/kerajaan_ES.jpeg'); 
+}
+
+/* 4. Zona Kastil Naga Api (Level 23 - 30) */
+.bg-zone-castle {
+    background-image: url('assets/naga_api.jpeg'); 
+}
