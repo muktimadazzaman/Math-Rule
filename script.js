@@ -1,13 +1,13 @@
 /**
  * =========================================================================
- * ENGINE PERMAINAN FANTASY MATH RULE (30 Levels & Custom Hint Modal)
+ * ENGINE PERMAINAN FANTASY MATH RULE (Dengan Sistem Panduan/Tutorial)
  * Developer: Mukti Madazzaman - Universitas Bumigora
  * =========================================================================
  */
 
 const gameState = {
     level: 1,
-    maxLevels: 30, // Jangka panjang hingga Level 30
+    maxLevels: 30, 
     score: 0,
     coins: 10,
     combo: 0,
@@ -25,7 +25,6 @@ const gameState = {
     questionBaseText: ''
 };
 
-// DATABASE MONSTER 30 LEVEL LENGKAP
 const monsterDatabase = [
     // === ZONE 1: FOREST (Level 1 - 7) ===
     { name: "Goblin Kroco", avatar: "👹", hp: 40, zone: "Forest" },
@@ -118,18 +117,56 @@ const soundFX = {
 };
 
 const gameEngine = {
+    openTutorial() {
+        soundFX.play('click');
+        document.getElementById('tutorial-modal').classList.remove('hidden');
+    },
+
+    closeTutorial() {
+        soundFX.play('click');
+        document.getElementById('tutorial-modal').classList.add('hidden');
+    },
+
     startAdventure() {
         soundFX.play('click');
+        
+        const bgMusic = document.getElementById('bg-music');
+        if (bgMusic && bgMusic.paused) {
+            bgMusic.volume = 0.2; 
+            bgMusic.play().catch(e => console.log("Audio playing blocked.", e));
+        }
+
         document.getElementById('main-menu').classList.add('hidden');
+        document.getElementById('level-selection').classList.remove('hidden');
+        
+        this.generateParticles();
+        this.generateLevelMenu();
+    },
+
+    generateLevelMenu() {
+        const container = document.getElementById('level-buttons-container');
+        container.innerHTML = '';
+        
+        for (let i = 1; i <= gameState.maxLevels; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'btn-level';
+            btn.innerText = i;
+            btn.onclick = () => this.selectLevel(i);
+            container.appendChild(btn);
+        }
+    },
+
+    selectLevel(chosenLevel) {
+        soundFX.play('click');
+        document.getElementById('level-selection').classList.add('hidden');
         document.getElementById('game-arena').classList.remove('hidden');
         
-        gameState.level = 1;
+        gameState.level = chosenLevel;
         gameState.score = 0;
         gameState.coins = 10;
         gameState.playerHp = 100;
         gameState.combo = 0;
         
-        this.generateParticles();
         this.loadLevel();
     },
 
@@ -137,6 +174,13 @@ const gameEngine = {
         soundFX.play('click');
         clearInterval(gameState.timerInterval);
         document.getElementById('game-arena').classList.add('hidden');
+        document.getElementById('level-selection').classList.remove('hidden');
+        this.generateLevelMenu();
+    },
+
+    backToMenuFromLevels() {
+        soundFX.play('click');
+        document.getElementById('level-selection').classList.add('hidden');
         document.getElementById('main-menu').classList.remove('hidden');
     },
 
@@ -145,7 +189,6 @@ const gameEngine = {
         gameState.enemyHp = monster.hp;
         gameState.enemyMaxHp = monster.hp;
         gameState.currentZone = monster.zone;
-        
         gameState.isBossBattle = monster.name.includes("(BOSS)") || monster.name.includes("FINAL BOSS");
         
         const bScreen = document.getElementById('battle-screen');
@@ -192,8 +235,6 @@ const gameEngine = {
 
         let puzzleType = 'HITUNG CEPAT';
         const rng = Math.floor(Math.random() * 3) + 1;
-
-        // Reset waktu standar ke 15 detik
         gameState.timeLimit = 15;
 
         if (gameState.level <= 2) {
@@ -203,7 +244,6 @@ const gameEngine = {
             this.buildOperatorChallenge();
             puzzleType = "OPERATOR CHALLENGE";
         } else if (rng === 2) {
-            // SISWA BERPIKIR LEBIH LAMA: Khusus Pola Angka Logika jadi 25 detik
             gameState.timeLimit = 25; 
             this.buildNumberPatternPuzzle();
             puzzleType = "POLA ANGKA LOGIKA";
@@ -294,15 +334,28 @@ const gameEngine = {
         const grid = document.createElement('div');
         grid.className = 'keypad-layout';
 
-        const keys = ['7','8','9','4','5','6','1','2','3','0','-'];
+        const keys = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '-', '0', '⌫'];
+        
         keys.forEach(k => {
             const b = document.createElement('button');
             b.className = 'btn-key';
             b.innerText = k;
+            
+            if (k === '⌫') {
+                b.style.color = 'var(--danger-red)';
+            }
+
             b.onclick = () => { 
                 soundFX.play('click'); 
-                gameState.currentAnswer += k; 
-                document.getElementById('puzzle-question-text').innerText = gameState.questionBaseText + gameState.currentAnswer; 
+                
+                if (k === '⌫') {
+                    gameState.currentAnswer = gameState.currentAnswer.slice(0, -1);
+                } else {
+                    gameState.currentAnswer += k; 
+                }
+                
+                document.getElementById('puzzle-question-text').innerText = 
+                    gameState.questionBaseText + (gameState.currentAnswer || "?"); 
             };
             grid.appendChild(b);
         });
@@ -359,7 +412,6 @@ const gameEngine = {
         }, 100);
     },
 
-    // KUSTOMISASI BARU: Fitur Hint berbasis Modal Game RPG (Bukan Alert Website)
     useHint() {
         if (gameState.coins >= 10) {
             soundFX.play('click');
@@ -372,7 +424,7 @@ const gameEngine = {
             modalBtn.onclick = () => {
                 soundFX.play('click');
                 document.getElementById('modal-overlay').classList.add('hidden');
-                modalBtn.onclick = () => this.closeModal(); // Kembalikan fungsi tombol normal
+                modalBtn.onclick = () => this.closeModal(); 
             };
         } else {
             soundFX.play('hit-player');
@@ -382,163 +434,120 @@ const gameEngine = {
             modalBtn.onclick = () => {
                 soundFX.play('click');
                 document.getElementById('modal-overlay').classList.add('hidden');
-                modalBtn.onclick = () => this.closeModal(); // Kembalikan fungsi tombol normal
+                modalBtn.onclick = () => this.closeModal();
             };
         }
     },
 
     submitAnswer() {
-        if (gameState.currentAnswer === '') return;
         clearInterval(gameState.timerInterval);
-
-        const isCorrect = (gameState.currentAnswer.toString().trim() === gameState.correctAnswer.toString().trim());
+        const isCorrect = (gameState.currentAnswer.trim() === gameState.correctAnswer.trim());
         this.executeBattleTurn(isCorrect, false);
     },
 
     executeBattleTurn(isCorrect, isTimeout) {
-        const arena = document.getElementById('game-arena');
-        const hero = document.querySelector('.hero-sprite');
-        const mon = document.getElementById('enemy-avatar');
+        const hero = document.getElementById('hero-avatar');
+        const enemy = document.getElementById('enemy-avatar');
+        const bScreen = document.getElementById('battle-screen');
 
-        if (isCorrect) {
+        if (isCorrect && !isTimeout) {
             gameState.combo++;
+            let damage = 15 + (gameState.combo * 2);
+            if(gameState.isBossBattle) damage = Math.floor(damage * 0.8);
+            
+            gameState.enemyHp = Math.max(0, gameState.enemyHp - damage);
+            gameState.score += 10 * gameState.combo;
+            gameState.coins += 2;
+
             soundFX.play('hit-enemy');
-            
-            let dmg = 15 + (gameState.combo * 2);
-            let isCrit = false;
-            
-            if (gameState.timeLeft > (gameState.timeLimit / 1.5)) { 
-                dmg *= 2; 
-                isCrit = true; 
-            }
-
-            gameState.enemyHp = Math.max(0, gameState.enemyHp - dmg);
-            gameState.score += (isCrit ? 40 : 20);
-            gameState.coins += 5;
-
             hero.classList.add('attack-hero');
-            document.getElementById('battle-screen').classList.add('flash-correct');
-            this.createFloatingText(mon, `-${dmg} HP${isCrit ? ' CRITICAL!' : ''}`, isCrit ? 'var(--gold-accent)' : '#2ecc71');
-
-            setTimeout(() => {
-                hero.classList.remove('attack-hero');
-                document.getElementById('battle-screen').classList.remove('flash-correct');
-                this.checkBattleStatus();
-            }, 300);
+            setTimeout(() => hero.classList.remove('attack-hero'), 250);
+            this.showFloatingDamage(damage, 'enemy-side', '#e74c3c');
+            bScreen.classList.add('flash-correct');
+            setTimeout(() => bScreen.classList.remove('flash-correct'), 200);
 
         } else {
             gameState.combo = 0;
+            let damagePenalty = isTimeout ? 15 : 10;
+            gameState.playerHp = Math.max(0, gameState.playerHp - damagePenalty);
+
             soundFX.play('hit-player');
-
-            let penaltyDmg = gameState.isBossBattle ? 25 : 15;
-            gameState.playerHp = Math.max(0, gameState.playerHp - penaltyDmg);
-
-            mon.classList.add('attack-monster');
-            arena.classList.add('shake-effect');
-            document.getElementById('battle-screen').classList.add('flash-wrong');
-            this.createFloatingText(hero, `-${penaltyDmg} HP`, 'var(--danger-red)');
-
-            setTimeout(() => {
-                mon.classList.remove('attack-monster');
-                arena.classList.remove('shake-effect');
-                document.getElementById('battle-screen').classList.remove('flash-wrong');
-                this.checkBattleStatus();
-            }, 350);
+            enemy.classList.add('attack-monster');
+            setTimeout(() => enemy.classList.remove('attack-monster'), 250);
+            this.showFloatingDamage(damagePenalty, 'player-side', '#f1c40f');
+            bScreen.classList.add('shake-effect', 'flash-wrong');
+            setTimeout(() => bScreen.classList.remove('shake-effect', 'flash-wrong'), 300);
         }
 
         this.updateUiVitals();
-    },
 
-    checkBattleStatus() {
-        if (gameState.enemyHp <= 0) {
-            soundFX.play('victory');
-            if (gameState.level === gameState.maxLevels) {
-                this.showEndgameOverlay(true); 
+        setTimeout(() => {
+            if (gameState.enemyHp <= 0) {
+                soundFX.play('victory');
+                if (gameState.level >= gameState.maxLevels) {
+                    this.showFeedbackModal(true, "🏆 TAMAT!", "Luar biasa! Kamu berhasil menaklukkan Istana Naga Merah dan menamatkan game!");
+                    document.getElementById('modal-btn-action').onclick = () => location.reload();
+                } else {
+                    this.showFeedbackModal(true, "VICTORY!", `Monster tumbang! Selamat, kamu berhasil melewati Level ${gameState.level}!`);
+                    document.getElementById('modal-btn-action').onclick = () => {
+                        this.closeModal();
+                        gameState.level++;
+                        this.loadLevel();
+                    };
+                }
+            } else if (gameState.playerHp <= 0) {
+                soundFX.play('hit-player');
+                this.showFeedbackModal(false, "GAME OVER", "Pertahanan sihirmu hancur! Mari coba asah lagi kekuatan matematikamu.");
+                document.getElementById('modal-btn-action').onclick = () => {
+                    this.closeModal();
+                    this.backToMenu();
+                };
             } else {
-                this.showFeedbackModal(true, "VICTORY! 🎉", `Kamu berhasil memusnahkan ${monsterDatabase[gameState.level-1].name}! Bersiap untuk tantangan berikutnya.`);
+                this.generatePuzzle();
             }
-        } else if (gameState.playerHp <= 0) {
-            this.showEndgameOverlay(false);
-        } else {
-            this.generatePuzzle();
-        }
+        }, 600);
     },
 
-    showFeedbackModal(isSuccess, title, msg) {
-        const overlay = document.getElementById('modal-overlay');
-        const box = document.getElementById('modal-box');
+    showFloatingDamage(amount, sideClass, color) {
+        const sideEl = document.querySelector(`.${sideClass}`);
+        const text = document.createElement('div');
+        text.className = 'damage-floating-txt';
+        text.innerText = `-${amount}`;
+        text.style.color = color;
+        text.style.left = sideClass === 'player-side' ? '30px' : 'auto';
+        text.style.right = sideClass === 'enemy-side' ? '30px' : 'auto';
+        text.style.top = '20px';
         
-        document.getElementById('modal-icon').innerText = isSuccess ? "⚔️" : "❌";
-        document.getElementById('modal-title').innerText = title;
-        document.getElementById('modal-message').innerText = msg;
-        
-        box.className = isSuccess ? "modal-box glass border-success" : "modal-box glass border-danger";
-        overlay.classList.remove('hidden');
-    },
-
-    closeModal() {
-        soundFX.play('click');
-        document.getElementById('modal-overlay').classList.add('hidden');
-        gameState.level++;
-        this.loadLevel();
-    },
-
-    showEndgameOverlay(isVictory) {
-        clearInterval(gameState.timerInterval);
-        const overlay = document.getElementById('modal-overlay');
-        
-        if (isVictory) {
-            document.getElementById('modal-icon').innerText = "🏆";
-            document.getElementById('modal-title').innerText = "TAMAT! MAHA PENYIHIR";
-            document.getElementById('modal-message').innerText = `Selamat! Kamu berhasil menaklukkan Istana Naga Merah dan menamatkan Fantasy Math Rule!\nTotal Skor Akhirmu: ${gameState.score} Poin.`;
-            document.getElementById('modal-btn-action').innerText = "Main Lagi";
-        } else {
-            document.getElementById('modal-icon').innerText = "💀";
-            document.getElementById('modal-title').innerText = "GAME OVER";
-            document.getElementById('modal-message').innerText = `Sihir pelindungmu pecah di Level ${gameState.level} saat berada di ${gameState.currentZone}. Koin emasmu dijarah monster!`;
-            document.getElementById('modal-btn-action').innerText = "Bangkit Lagi (Restart)";
-        }
-
-        document.getElementById('modal-btn-action').onclick = () => {
-            document.getElementById('modal-overlay').classList.add('hidden');
-            document.getElementById('modal-btn-action').onclick = () => this.closeModal(); 
-            this.startAdventure();
-        };
-
-        overlay.classList.remove('hidden');
-    },
-
-    createFloatingText(targetEl, text, color) {
-        const rect = targetEl.getBoundingClientRect();
-        const fTxt = document.createElement('div');
-        fTxt.className = 'damage-floating-txt';
-        fTxt.innerText = text;
-        fTxt.style.color = color;
-        fTxt.style.left = `${rect.left + (rect.width / 2) - 20}px`;
-        fTxt.style.top = `${rect.top}px`;
-        
-        document.body.appendChild(fTxt);
-        setTimeout(() => fTxt.remove(), 700);
+        sideEl.appendChild(text);
+        setTimeout(() => text.remove(), 700);
     },
 
     generateParticles() {
         const bg = document.getElementById('particles-bg');
-        if(!bg) return;
         bg.innerHTML = '';
-        for (let i = 0; i < 15; i++) {
+        for (let i = 0; i < 20; i++) {
             const p = document.createElement('div');
             p.className = 'particle';
-            const size = Math.random() * 6 + 3;
-            p.style.width = `${size}px`;
-            p.style.height = `${size}px`;
             p.style.left = `${Math.random() * 100}%`;
-            p.style.animationDuration = `${Math.random() * 5 + 4}s`;
+            p.style.width = p.style.height = `${Math.random() * 6 + 4}px`;
+            p.style.animationDuration = `${Math.random() * 4 + 4}s`;
             p.style.animationDelay = `${Math.random() * 3}s`;
             bg.appendChild(p);
         }
+    },
+
+    showFeedbackModal(status, title, msg) {
+        document.getElementById('modal-icon').innerText = status ? "🎉" : "💀";
+        document.getElementById('modal-title').innerText = title;
+        document.getElementById('modal-message').innerText = msg;
+        document.getElementById('modal-overlay').classList.remove('hidden');
+    },
+
+    closeModal() {
+        document.getElementById('modal-overlay').classList.add('hidden');
     }
 };
 
-window.onload = () => {
+window.addEventListener('DOMContentLoaded', () => {
     gameEngine.generateParticles();
-};
+});
